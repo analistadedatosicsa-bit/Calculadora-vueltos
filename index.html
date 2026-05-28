@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Vuelto</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1e1e1e;
+    --surface3: #272727;
+    --border: #303030;
+    --accent: #00e5a0;
+    --accent2: #ff6b35;
+    --accent3: #4d9fff;
+    --text: #f2f2f2;
+    --muted: #777;
+    --success: #00e5a0;
+    --danger: #ff4d6d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 32px 16px 64px;
+    background-image:
+      radial-gradient(ellipse at 10% 0%, rgba(0,229,160,0.07) 0%, transparent 55%),
+      radial-gradient(ellipse at 90% 80%, rgba(77,159,255,0.05) 0%, transparent 55%);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 36px 32px 40px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.6);
+  }
+
+  /* HEADER */
+  .header {
+    margin-bottom: 40px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tag::before {
+    content: '';
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  h1 {
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.05;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  /* STEP */
+  .step {
+    margin-bottom: 28px;
+  }
+
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .step-num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .step-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* INPUT */
+  .input-wrap {
+    position: relative;
+  }
+
+  .currency {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'DM Mono', monospace;
+    font-size: 20px;
+    color: var(--muted);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 28px;
+    font-weight: 300;
+    padding: 20px 20px 20px 44px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+    letter-spacing: 0.02em;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  input[type="number"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,229,160,0.1);
+  }
+
+  input[type="number"]::placeholder { color: #444; }
+
+  .error-msg {
+    color: var(--danger);
+    font-size: 12px;
+    margin-top: 8px;
+    display: none;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+
+  /* MÉTODO DE PAGO — vertical list */
+  .methods-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .method-btn {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-align: left;
+    width: 100%;
+  }
+
+  .method-icon {
+    font-size: 26px;
+    width: 44px; height: 44px;
+    background: var(--surface3);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+
+  .method-info { flex: 1; }
+  .method-name { font-size: 15px; font-weight: 800; line-height: 1; margin-bottom: 3px; }
+  .method-desc { font-size: 12px; font-weight: 400; color: #555; }
+
+  .method-check {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .method-btn:hover {
+    border-color: #555;
+    color: var(--text);
+  }
+
+  .method-btn:hover .method-desc { color: var(--muted); }
+
+  /* Active states */
+  .method-btn.active {
+    border-color: var(--accent);
+    background: rgba(0,229,160,0.06);
+    color: var(--text);
+  }
+  .method-btn.active .method-name { color: var(--accent); }
+  .method-btn.active .method-icon { background: rgba(0,229,160,0.15); }
+  .method-btn.active .method-check { border-color: var(--accent); background: var(--accent); }
+  .method-btn.active .method-desc { color: rgba(0,229,160,0.6); }
+
+  .method-btn.active-transfer {
+    border-color: var(--accent3);
+    background: rgba(77,159,255,0.06);
+    color: var(--text);
+  }
+  .method-btn.active-transfer .method-name { color: var(--accent3); }
+  .method-btn.active-transfer .method-icon { background: rgba(77,159,255,0.15); }
+  .method-btn.active-transfer .method-check { border-color: var(--accent3); background: var(--accent3); }
+  .method-btn.active-transfer .method-desc { color: rgba(77,159,255,0.6); }
+
+  .method-btn.active-mixed {
+    border-color: var(--accent2);
+    background: rgba(255,107,53,0.06);
+    color: var(--text);
+  }
+  .method-btn.active-mixed .method-name { color: var(--accent2); }
+  .method-btn.active-mixed .method-icon { background: rgba(255,107,53,0.15); }
+  .method-btn.active-mixed .method-check { border-color: var(--accent2); background: var(--accent2); }
+  .method-btn.active-mixed .method-desc { color: rgba(255,107,53,0.6); }
+
+  /* Sub-inputs */
+  .sub-inputs {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 14px;
+    padding: 18px;
+    background: var(--surface3);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .sub-inputs.visible { display: flex; }
+
+  .sub-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sub-label .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+  }
+
+  .sub-inputs input[type="number"] {
+    font-size: 22px;
+    padding: 16px 16px 16px 40px;
+    border-radius: 10px;
+  }
+
+  .sub-inputs .currency { font-size: 16px; left: 14px; }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 28px 0;
+  }
+
+  /* BUTTONS */
+  .calc-btn {
+    width: 100%;
+    background: var(--accent);
+    color: #0a0a0a;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .calc-btn:hover {
+    background: #00ffb3;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(0,229,160,0.3);
+  }
+
+  .calc-btn:active { transform: translateY(0); box-shadow: none; }
+
+  .reset-btn {
+    width: 100%;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    border-radius: 14px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+
+  .reset-btn:hover { border-color: var(--muted); color: var(--text); }
+
+  /* RESULT */
+  .result-card {
+    display: none;
+    border-radius: 18px;
+    padding: 28px;
+    margin-top: 28px;
+    border: 1.5px solid var(--border);
+    background: var(--surface2);
+    animation: slideUp 0.35s cubic-bezier(.22,.68,0,1.1);
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .result-card.show { display: block; }
+
+  .result-card.positive { border-color: var(--success); background: rgba(0,229,160,0.05); }
+  .result-card.exact    { border-color: var(--accent3); background: rgba(77,159,255,0.05); }
+  .result-card.negative { border-color: var(--danger);  background: rgba(255,77,109,0.05); }
+
+  .result-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .result-card.positive .result-eyebrow { color: var(--success); }
+  .result-card.exact    .result-eyebrow { color: var(--accent3); }
+  .result-card.negative .result-eyebrow { color: var(--danger); }
+
+  .result-amount {
+    font-family: 'DM Mono', monospace;
+    font-size: 56px;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+  }
+
+  .result-card.positive .result-amount { color: var(--success); }
+  .result-card.exact    .result-amount { color: var(--accent3); }
+  .result-card.negative .result-amount { color: var(--danger); }
+
+  .result-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+
+  .result-row .rr-label { color: var(--muted); }
+  .result-row .rr-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  .method-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 12px;
+  }
+
+  .method-tag.cash     { background: rgba(0,229,160,0.12); color: var(--accent); }
+  .method-tag.transfer { background: rgba(77,159,255,0.12); color: var(--accent3); }
+  .method-tag.mixed    { background: rgba(255,107,53,0.12); color: var(--accent2); }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <div class="header">
+    <div class="tag">Caja / POS</div>
+    <h1>Calculadora<br>de <span>Vuelto</span></h1>
+    <p class="subtitle">Ingresa el total, selecciona cómo paga el cliente y obtén el cambio exacto.</p>
+  </div>
+
+  <!-- PASO 1 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <span class="step-label">Total a cobrar</span>
+    </div>
+    <div class="input-wrap">
+      <span class="currency">$</span>
+      <input type="number" id="total" placeholder="0.00" min="0" step="0.01" oninput="onInputChange()">
+    </div>
+    <div class="error-msg" id="err-total">⚠ Ingresa un monto válido.</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- PASO 2 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <span class="step-label">Medio de pago</span>
+    </div>
+
+    <div class="methods-list">
+
+      <!-- Efectivo -->
+      <div>
+        <button class="method-btn" id="btn-cash" onclick="selectMethod('cash')">
+          <div class="method-icon">💵</div>
+          <div class="method-info">
+            <div class="method-name">Efectivo</div>
+            <div class="method-desc">Pago en billetes o monedas</div>
+          </div>
+          <div class="method-check"></div>
+        </button>
+        <div id="cash-input" class="sub-inputs">
+          <div>
+            <div class="sub-label"><span class="dot" style="background:var(--accent)"></span>Monto recibido</div>
+            <div class="input-wrap">
+              <span class="currency">$</span>
+              <input type="number" id="cash-amount" placeholder="0.00" min="0" step="0.01" oninput="onInputChange()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transferencia -->
+      <button class="method-btn" id="btn-transfer" onclick="selectMethod('transfer')">
+        <div class="method-icon">📲</div>
+        <div class="method-info">
+          <div class="method-name">Transferencia</div>
+          <div class="method-desc">Nequi, Daviplata, pago exacto</div>
+        </div>
+        <div class="method-check"></div>
+      </button>
+
+      <!-- Mixto -->
+      <div>
+        <button class="method-btn" id="btn-mixed" onclick="selectMethod('mixed')">
+          <div class="method-icon">🔀</div>
+          <div class="method-info">
+            <div class="method-name">Pago mixto</div>
+            <div class="method-desc">Parte en transf. + parte en efectivo</div>
+          </div>
+          <div class="method-check"></div>
+        </button>
+        <div id="mixed-inputs" class="sub-inputs">
+          <div>
+            <div class="sub-label"><span class="dot" style="background:var(--accent3)"></span>Transferencia</div>
+            <div class="input-wrap">
+              <span class="currency">$</span>
+              <input type="number" id="transfer-amount" placeholder="0.00" min="0" step="0.01" oninput="onInputChange()">
+            </div>
+          </div>
+          <div>
+            <div class="sub-label"><span class="dot" style="background:var(--accent)"></span>Efectivo recibido</div>
+            <div class="input-wrap">
+              <span class="currency">$</span>
+              <input type="number" id="mixed-cash" placeholder="0.00" min="0" step="0.01" oninput="onInputChange()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- BOTONES -->
+  <button class="calc-btn" onclick="calcular()">→ Calcular Vuelto</button>
+  <button class="reset-btn" onclick="resetAll()">↺ Reiniciar todo</button>
+
+  <!-- RESULTADO -->
+  <div class="result-card" id="result">
+    <div class="result-eyebrow" id="result-eyebrow">Vuelto a entregar</div>
+    <div class="result-amount" id="result-amount">$0.00</div>
+    <div class="result-rows" id="result-rows"></div>
+  </div>
+
+</div>
+
+<script>
+  let selectedMethod = null;
+
+  function selectMethod(method) {
+    selectedMethod = method;
+
+    // Reset todos los botones
+    document.getElementById('btn-cash').className     = 'method-btn';
+    document.getElementById('btn-transfer').className = 'method-btn';
+    document.getElementById('btn-mixed').className    = 'method-btn';
+
+    // Ocultar sub-inputs
+    document.getElementById('cash-input').classList.remove('visible');
+    document.getElementById('mixed-inputs').classList.remove('visible');
+
+    if (method === 'cash') {
+      document.getElementById('btn-cash').classList.add('active');
+      document.getElementById('cash-input').classList.add('visible');
+    } else if (method === 'transfer') {
+      document.getElementById('btn-transfer').classList.add('active-transfer');
+    } else if (method === 'mixed') {
+      document.getElementById('btn-mixed').classList.add('active-mixed');
+      document.getElementById('mixed-inputs').classList.add('visible');
+    }
+
+    onInputChange();
+  }
+
+  function fmt(n) {
+    return '$' + Math.abs(n).toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function onInputChange() {
+    document.getElementById('result').classList.remove('show','positive','exact','negative');
+  }
+
+  function calcular() {
+    const totalEl = document.getElementById('total');
+    const total = parseFloat(totalEl.value);
+    const errTotal = document.getElementById('err-total');
+
+    if (!total || total <= 0) {
+      errTotal.style.display = 'block';
+      totalEl.focus();
+      return;
+    }
+    errTotal.style.display = 'none';
+
+    if (!selectedMethod) {
+      alert('Por favor selecciona un medio de pago.');
+      return;
+    }
+
+    let pagado = 0;
+    let rows = '';
+    let tagHTML = '';
+
+    if (selectedMethod === 'transfer') {
+      pagado = total;
+      tagHTML = `<span class="method-tag transfer">📲 Transferencia exacta</span>`;
+      rows = `
+        <div class="result-row"><span class="rr-label">Total cobrado</span><span class="rr-val">${fmt(total)}</span></div>
+        <div class="result-row"><span class="rr-label">Método</span><span class="rr-val">Transferencia</span></div>
+      `;
+    } else if (selectedMethod === 'cash') {
+      const cashVal = parseFloat(document.getElementById('cash-amount').value);
+      if (!cashVal || cashVal <= 0) { alert('Ingresa el monto recibido en efectivo.'); return; }
+      pagado = cashVal;
+      tagHTML = `<span class="method-tag cash">💵 Efectivo</span>`;
+      rows = `
+        <div class="result-row"><span class="rr-label">Total a cobrar</span><span class="rr-val">${fmt(total)}</span></div>
+        <div class="result-row"><span class="rr-label">Efectivo recibido</span><span class="rr-val">${fmt(cashVal)}</span></div>
+      `;
+    } else if (selectedMethod === 'mixed') {
+      const tv = parseFloat(document.getElementById('transfer-amount').value) || 0;
+      const cv = parseFloat(document.getElementById('mixed-cash').value) || 0;
+      if (tv <= 0 && cv <= 0) { alert('Ingresa los montos del pago mixto.'); return; }
+      pagado = tv + cv;
+      tagHTML = `<span class="method-tag transfer">📲 ${fmt(tv)}</span> <span class="method-tag cash">💵 ${fmt(cv)}</span>`;
+      rows = `
+        <div class="result-row"><span class="rr-label">Total a cobrar</span><span class="rr-val">${fmt(total)}</span></div>
+        <div class="result-row"><span class="rr-label">Transferencia</span><span class="rr-val">${fmt(tv)}</span></div>
+        <div class="result-row"><span class="rr-label">Efectivo</span><span class="rr-val">${fmt(cv)}</span></div>
+        <div class="result-row"><span class="rr-label">Total recibido</span><span class="rr-val">${fmt(pagado)}</span></div>
+      `;
+    }
+
+    const vuelto = pagado - total;
+    const resultCard  = document.getElementById('result');
+    const resultEye   = document.getElementById('result-eyebrow');
+    const resultAmt   = document.getElementById('result-amount');
+    const resultRows  = document.getElementById('result-rows');
+
+    resultCard.className = 'result-card show';
+
+    if (vuelto > 0.001) {
+      resultCard.classList.add('positive');
+      resultEye.textContent = '✅ Vuelto a entregar';
+      resultAmt.textContent = fmt(vuelto);
+    } else if (Math.abs(vuelto) < 0.001) {
+      resultCard.classList.add('exact');
+      resultEye.textContent = '🎯 Pago exacto — sin cambio';
+      resultAmt.textContent = '$0.00';
+    } else {
+      resultCard.classList.add('negative');
+      resultEye.textContent = '⚠️ Falta por pagar';
+      resultAmt.textContent = fmt(Math.abs(vuelto));
+    }
+
+    resultRows.innerHTML = rows + '<div style="margin-top:4px">' + tagHTML + '</div>';
+    resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function resetAll() {
+    ['total','cash-amount','transfer-amount','mixed-cash'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('result').classList.remove('show','positive','exact','negative');
+    document.getElementById('err-total').style.display = 'none';
+    selectedMethod = null;
+    document.getElementById('btn-cash').className     = 'method-btn';
+    document.getElementById('btn-transfer').className = 'method-btn';
+    document.getElementById('btn-mixed').className    = 'method-btn';
+    document.getElementById('cash-input').classList.remove('visible');
+    document.getElementById('mixed-inputs').classList.remove('visible');
+  }
+</script>
+</body>
+</html>
